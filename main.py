@@ -1,7 +1,9 @@
+import os
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
+from aiohttp import web
 
 from config import BOT_TOKEN
 import database
@@ -14,6 +16,22 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+async def handle_health_check(request):
+    """Эндпоинт для проверки работоспособности сервиса (health check) Render."""
+    return web.Response(text="Bot is running!")
+
+async def start_web_server():
+    """Запуск встроенного веб-сервера на порту, указанном Render."""
+    app = web.Application()
+    app.router.add_get("/", handle_health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    # Render передает порт в переменную окружения PORT
+    port = int(os.getenv("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info(f"Встроенный веб-сервер успешно запущен на порту {port}")
 
 async def on_startup(bot: Bot):
     """Действия при запуске бота."""
@@ -52,6 +70,9 @@ async def main():
     # Регистрация обработчиков жизненного цикла
     dp.startup.register(on_startup)
     dp.shutdown.register(on_shutdown)
+
+    # Запускаем веб-сервер для прохождения проверки Render (Health Check)
+    await start_web_server()
 
     # Запуск polling
     try:
