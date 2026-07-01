@@ -11,7 +11,9 @@ IS_POSTGRES = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith(
 def get_db_connection():
     """Создает соединение с базой данных (PostgreSQL или SQLite)."""
     if IS_POSTGRES:
-        return psycopg2.connect(DATABASE_URL)
+        # Очищаем URL от параметров запроса (например, ?pgbouncer=true), так как psycopg2 их не поддерживает
+        clean_url = DATABASE_URL.split("?")[0]
+        return psycopg2.connect(clean_url)
     else:
         # Для локального запуска используем SQLite
         db_path = os.path.join(os.path.dirname(__file__), "bookings.db")
