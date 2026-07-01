@@ -5,8 +5,9 @@ import os
 BOT_TOKEN = os.getenv("BOT_TOKEN", "8935882536:AAHQ3Ru5E2KJ_ryNHcje5bDTGJ4Ege1B1M8")
 
 # Список Telegram ID администраторов (целые числа)
-# Замените на ваши реальные Telegram ID (например, [123456789, 987654321])
-ADMIN_IDS = [123456789]
+# Считывается из переменной окружения ADMIN_IDS (например: 123456789,987654321) или берется дефолтный список
+ADMIN_IDS_RAW = os.getenv("ADMIN_IDS", "123456789")
+ADMIN_IDS = [int(x.strip()) for x in ADMIN_IDS_RAW.split(",") if x.strip().isdigit()]
 
 # Список услуг
 # Вы можете свободно менять названия (name) и цены (price) в долларах.
