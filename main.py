@@ -63,9 +63,9 @@ async def main():
     dp = Dispatcher(storage=MemoryStorage())
 
     # Регистрация роутеров
-    dp.include_router(start.router)
-    dp.include_router(booking.router)
     dp.include_router(admin.router)
+    dp.include_router(booking.router)
+    dp.include_router(start.router)
 
     # Регистрация обработчиков жизненного цикла
     dp.startup.register(on_startup)

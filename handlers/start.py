@@ -86,3 +86,8 @@ async def cancel_booking_decline(callback: CallbackQuery, state: FSMContext):
     await state.clear()
     await callback.answer()
     await callback.message.edit_text("🔙 Отмена записи отменена. Ваша запись остаётся в силе.")
+
+@router.message(StateFilter(None))
+async def catch_all_start(message: Message, state: FSMContext):
+    """Обработка любых неопознанных сообщений — перенаправление на команду /start."""
+    await cmd_start(message, state)
