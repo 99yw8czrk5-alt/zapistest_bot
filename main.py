@@ -74,8 +74,9 @@ async def main():
     # Запускаем веб-сервер для прохождения проверки Render (Health Check)
     await start_web_server()
 
-    # Запуск polling
+    # Запуск polling с удалением конфликтующих вебхуков
     try:
+        await bot.delete_webhook(drop_pending_updates=True)
         await dp.start_polling(bot)
     except Exception as e:
         logger.error(f"Произошла непредвиденная ошибка: {e}")
